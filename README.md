@@ -28,6 +28,72 @@
 - **OpenAI-compatible** — grsai also exposes `/v1/images/generations`; works as a drop-in OpenAI endpoint  
   **OpenAI 格式兼容** — grsai 同时暴露标准 `/v1/images/generations`，可当 OpenAI 端点使用
 
+
+## Agent Integration / Agent 集成
+
+**This project is designed as a universal agent skill** — any AI coding agent that can run shell commands can use it.  
+**本项目设计为通用 Agent Skill** — 任何能执行 shell 命令的 AI 编程 agent 都可以直接使用。
+
+The core is just a single Python script with zero dependencies. The `AGENTS.md` file in the repo root tells Codex-compatible agents how to route tasks.  
+核心就是单文件 Python 脚本 + 零依赖。项目根目录的 `AGENTS.md` 定义了任务路由表，Codex 兼容的 agent 可以自动识别。
+
+### Codex
+
+Already integrated as **imagegen skill tier 3** (grsai fallback). Install the skill:
+
+```powershell
+# In Codex, ask the skill-installer:
+# "install the imagegen skill from curated list"
+# Or manually copy to your skills directory:
+Copy-Item grsai_image_gen.py $env:CODEX_HOME/skills/.system/imagegen/scripts/
+```
+
+Then Codex will auto-use it when `GRSAI_API_KEY` is set and built-in tools are unavailable.
+
+### Claude Code
+
+Add to `CLAUDE.md` as a custom slash command:
+
+```markdown
+# CLAUDE.md
+## Custom Commands
+- /grsai: run `python path/to/grsai_image_gen.py` with args.
+  Usage: `/grsai -p "prompt" -ar 16:9 -o out.png`
+  Requires: GRSAI_API_KEY env var.
+```
+
+Or use as a project MCP tool via shell command wrapper.
+
+### Cursor
+
+Add to `.cursorrules`:
+
+```yaml
+commands:
+  grsai:
+    command: python path/to/grsai_image_gen.py
+    description: Generate images via grsai.ai GPT Image API
+```
+
+### Any Agent / 任意 Agent
+
+If your agent can run terminal commands, it can use this tool immediately:
+如果你的 agent 能跑终端命令，立即可用：
+
+```bash
+# Set the key once / 设一次 key
+export GRSAI_API_KEY="your-key"
+
+# Generate / 生图
+python grsai_image_gen.py -p "a cat" -o cat.png
+
+# Query result / 查结果
+python grsai_image_gen.py -r <job_id>
+```
+
+No SDK, no package manager, no environment setup beyond Python 3.10+.  
+不需要 SDK，不需要包管理器，Python 3.10+ 即可。
+
 ## Quick Start / 快速开始
 
 ```powershell
